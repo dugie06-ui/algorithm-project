@@ -4,7 +4,7 @@
   // 로컬에서 쓰는 compose.yml을 그대로 재사용한다. Codespaces에서 열든
   // 로컬에서 `docker compose up -d`로 띄우든 완전히 같은 컨테이너다.
   // 이미지 정의를 두 벌 두면 언젠가 갈라지므로, 단일 원본을 유지한다.
-  "name": "algorithm-code",
+  "name": "algorithm-project",
   "dockerComposeFile": "../compose.yml",
   "service": "lab",
   // compose.yml이 저장소 폴더를 /work에 마운트한다. 그 경로를 그대로 연다.
@@ -30,5 +30,5 @@
     }
   },
   // 컨테이너가 준비되면 무엇이 들어 있는지 한 번 찍어 준다.
-  "postCreateCommand": "gcc --version | head -1 && python3 --version"
+  "postCreateCommand": "python3 --version && python3 -c \"import matplotlib; print('matplotlib', matplotlib.__version__)\""
 }
