@@ -1,8 +1,15 @@
-"""실행: make run-py"""
+"""make run: 중간발표 예시로 두 방식이 같은 위치를 찾는지 보기"""
 
-from sort import bubble_sort
+import search
+
+EXAMPLES = [
+    ("ABABDABACDABABCABAB", "ABABC"),
+    ("aaaa", "aa"),
+]
 
 if __name__ == "__main__":
-    a = [6, 8, 5, 9, 10, 1, 7, 2, 4, 3]
-    bubble_sort(a)
-    print("sorted:", " ".join(str(x) for x in a))
+    for text, pattern in EXAMPLES:
+        print(f"text = {text!r}, pattern = {pattern!r}")
+        for name, fn in search.ALGORITHMS.items():
+            print(f"  {search.LABELS[name]:<6} -> {fn(text, pattern)}")
+    print("KMP 실패 함수 (ABABC):", search.kmp_failure("ABABC"))
