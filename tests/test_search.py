@@ -67,5 +67,21 @@ class TestKMP(unittest.TestCase):
         self.assertEqual(search.kmp_failure("aabaaab"), [0, 1, 0, 1, 2, 2, 3])
 
 
+class TestBoyerMoore(unittest.TestCase):
+    def test_bad_char_table(self):
+        self.assertEqual(search.bm_bad_char("ABABC"), {"A": 2, "B": 3, "C": 4})
+
+
+class TestRabinKarp(unittest.TestCase):
+    def test_tiny_modulus(self):
+        # q가 작아서 가짜 일치가 많아도 답은 맞아야 함
+        rng = random.Random(11)
+        for _ in range(500):
+            text = "".join(rng.choice("abcd") for _ in range(rng.randint(0, 50)))
+            pattern = "".join(rng.choice("abcd") for _ in range(rng.randint(1, 5)))
+            for mod in (3, 7, 31):
+                self.assertEqual(search.rabin_karp(text, pattern, mod=mod), reference(text, pattern))
+
+
 if __name__ == "__main__":
     unittest.main()
