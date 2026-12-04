@@ -2,11 +2,12 @@
 #
 #   make run     예시 실행
 #   make test    정답 테스트
+#   make baseline  기준선 실험 (영어, 시간만) -> results/baseline.csv
 #   make clean   캐시 정리
 
 PY ?= python3
 
-.PHONY: all run test clean
+.PHONY: all run test baseline clean
 
 all: test
 
@@ -15,6 +16,9 @@ run:
 
 test:
 	@$(PY) -m unittest discover -s tests -v
+
+baseline:
+	$(PY) src/baseline.py
 
 clean:
 	rm -rf src/__pycache__ tests/__pycache__
