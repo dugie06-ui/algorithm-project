@@ -64,7 +64,7 @@ def kmp(text, pattern):
     return out
 
 
-# 3. 보이어-무어 (지금은 나쁜 문자 규칙만)
+# 3. 보이어-무어
 def bm_bad_char(pattern):
     # last[c] = 패턴에서 c가 마지막으로 나오는 위치 (없으면 -1로 봄)
     last = {}
@@ -73,8 +73,58 @@ def bm_bad_char(pattern):
     return last
 
 
+def bm_good_suffix(pattern):
+    # 좋은 접미사 이동표 (길이 m+1)
+    # shift[j+1]: pattern[j]에서 틀렸을 때 이동 거리, shift[0]: 다 맞았을 때 (= 주기)
+    # 만드는 방법은 Charras & Lecroq 책(Handbook of Exact String Matching Algorithms) 참고
+    m = len(pattern)
+    shift = [0] * (m + 1)
+    border = [0] * (m + 1)
+    i, j = m, m + 1
+    border[i] = j
+    while i > 0:
+        # 맞은 꼬리가 패턴 안 다른 곳에 또 나오는 경우
+        while j <= m and pattern[i - 1] != pattern[j - 1]:
+            if shift[j] == 0:
+                shift[j] = j - i
+            j = border[j]
+        i -= 1
+        j -= 1
+        border[i] = j
+    # 꼬리 일부만 접두사랑 겹치는 경우
+    j = border[0]
+    for i in range(m + 1):
+        if shift[i] == 0:
+            shift[i] = j
+        if i == j:
+            j = border[j]
+    return shift
+
+
 def boyer_moore(text, pattern):
-    # 오른쪽부터 비교. 틀린 텍스트 글자가 패턴에서 마지막으로 나오는 곳까지 민다
+    # 오른쪽부터 비교, 두 규칙 중 더 많이 미는 쪽으로 이동
+    _check(pattern)
+    n, m = len(text), len(pattern)
+    last = bm_bad_char(pattern)
+    gs = bm_good_suffix(pattern)
+    out = []
+    s = 0
+    while s <= n - m:
+        j = m - 1
+        while j >= 0 and pattern[j] == text[s + j]:
+            j -= 1
+        if j < 0:
+            out.append(s)
+            s += gs[0]
+        else:
+            bc = j - last.get(text[s + j], -1)
+            g = gs[j + 1]
+            s += bc if bc > g else g
+    return out
+
+
+def boyer_moore_bc(text, pattern):
+    # 비교용: 나쁜 문자 규칙만 쓰는 버전 (12/4에 만든 것)
     _check(pattern)
     n, m = len(text), len(pattern)
     last = bm_bad_char(pattern)
@@ -86,7 +136,7 @@ def boyer_moore(text, pattern):
             j -= 1
         if j < 0:
             out.append(s)
-            s += 1  # 다 맞으면 한 칸 (좋은 접미사 규칙을 넣으면 더 밀 수 있음)
+            s += 1
         else:
             shift = j - last.get(text[s + j], -1)
             s += shift if shift > 1 else 1
@@ -130,9 +180,15 @@ ALGORITHMS = {
     "rabin_karp": rabin_karp,
 }
 
+# 비교 대상 넷에는 안 넣고 따로 비교하는 변형
+EXTRA = {
+    "boyer_moore_bc": boyer_moore_bc,
+}
+
 LABELS = {
     "brute_force": "단순 비교",
     "kmp": "KMP",
     "boyer_moore": "보이어-무어",
     "rabin_karp": "라빈-카프",
+    "boyer_moore_bc": "BM(나쁜 문자만)",
 }

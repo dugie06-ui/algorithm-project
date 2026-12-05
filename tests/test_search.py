@@ -10,7 +10,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+import counted  # noqa: E402
+import inputs  # noqa: E402
 import search  # noqa: E402
+
+ALL = {**search.ALGORITHMS, **search.EXTRA}
+ALL_COUNTED = {**counted.ALGORITHMS, **counted.EXTRA}
 
 
 def reference(text, pattern):
@@ -32,12 +37,15 @@ class TestKnownCases(unittest.TestCase):
 
     def test_known(self):
         for text, pattern, want in self.CASES:
-            for name, fn in search.ALGORITHMS.items():
+            for name, fn in ALL.items():
                 with self.subTest(algo=name, text=text, pattern=pattern):
                     self.assertEqual(fn(text, pattern), want)
+            for name, fn in ALL_COUNTED.items():
+                with self.subTest(algo="counted " + name, text=text, pattern=pattern):
+                    self.assertEqual(fn(text, pattern)[0], want)
 
     def test_empty_pattern(self):
-        for fn in search.ALGORITHMS.values():
+        for fn in ALL.values():
             with self.assertRaises(ValueError):
                 fn("abc", "")
 
@@ -57,8 +65,10 @@ class TestRandom(unittest.TestCase):
             else:
                 pattern = "".join(rng.choice(alphabet) for _ in range(m))
             want = reference(text, pattern)
-            for name, fn in search.ALGORITHMS.items():
+            for name, fn in ALL.items():
                 self.assertEqual(fn(text, pattern), want, (trial, name, text, pattern))
+            for name, fn in ALL_COUNTED.items():
+                self.assertEqual(fn(text, pattern)[0], want, (trial, "counted " + name, text, pattern))
 
 
 class TestKMP(unittest.TestCase):
@@ -70,6 +80,37 @@ class TestKMP(unittest.TestCase):
 class TestBoyerMoore(unittest.TestCase):
     def test_bad_char_table(self):
         self.assertEqual(search.bm_bad_char("ABABC"), {"A": 2, "B": 3, "C": 4})
+
+    def test_good_suffix_full_match_is_period(self):
+        # 다 맞았을 때 이동 거리 = 패턴의 가장 짧은 주기
+        for pattern, period in [("abab", 2), ("aaaa", 1), ("abcab", 3), ("abc", 3)]:
+            self.assertEqual(search.bm_good_suffix(pattern)[0], period)
+
+
+class TestCounts(unittest.TestCase):
+    # 비교 횟수가 이론이랑 맞는지
+    def test_kmp_at_most_2n(self):
+        rng = random.Random(3)
+        for _ in range(300):
+            text = "".join(rng.choice("ab") for _ in range(rng.randint(1, 200)))
+            pattern = "".join(rng.choice("ab") for _ in range(rng.randint(1, 10)))
+            self.assertLessEqual(counted.kmp(text, pattern)[1]["cmp"], 2 * len(text))
+
+    def test_brute_force_worst_is_nm(self):
+        n, m = 1000, 16
+        _, st = counted.brute_force("a" * n, "a" * (m - 1) + "b")
+        self.assertEqual(st["cmp"], (n - m + 1) * m)
+
+    def test_midterm_example(self):
+        text, pattern = "ABABDABACDABABCABAB", "ABABC"
+        self.assertEqual(counted.brute_force(text, pattern)[1]["cmp"], 31)
+        self.assertEqual(counted.kmp(text, pattern)[1]["cmp"], 23)
+
+
+class TestInputs(unittest.TestCase):
+    def test_reproducible(self):
+        self.assertEqual(inputs.text_for("dna", 1000), inputs.text_for("dna", 1000))
+        self.assertEqual(set(inputs.text_for("binary", 1000)), {"a", "b"})
 
 
 class TestRabinKarp(unittest.TestCase):
