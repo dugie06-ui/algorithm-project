@@ -1,0 +1,44 @@
+{
+  "fit_on": {
+    "n": 1000000,
+    "kinds": [
+      "english",
+      "dna",
+      "binary"
+    ],
+    "ms": [
+      4,
+      16,
+      64,
+      256
+    ]
+  },
+  "model": {
+    "brute_force": {
+      "ns_per_window": 22.6,
+      "ns_per_cmp": 48.2,
+      "r2": 0.984
+    },
+    "kmp": {
+      "ns_per_window": 38.2,
+      "ns_per_cmp": 30.2,
+      "r2": 0.814
+    },
+    "boyer_moore": {
+      "ns_per_window": 158.6,
+      "ns_per_cmp": 29.4,
+      "r2": 0.997
+    },
+    "boyer_moore_bc": {
+      "ns_per_window": 136.1,
+      "ns_per_cmp": 33.3,
+      "r2": 0.997
+    },
+    "rabin_karp": {
+      "ns_per_window": 175.5,
+      "ns_per_cmp": -7.0,
+      "r2": 0.007
+    }
+  },
+  "corr_time_cmp_all": 0.086
+}

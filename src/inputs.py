@@ -17,6 +17,17 @@ def english_text(n=None):
     return _english if n is None else _english[:n]
 
 
+ALPHABETS = {"dna": "ACGT", "binary": "ab"}
+
+
+def text_for(kind, n, seed=2026):
+    # english: 모비 딕 앞 n글자 / dna, binary: 글자를 같은 확률로 뽑은 무작위 문자열
+    if kind == "english":
+        return english_text(n)
+    rng = random.Random(f"{kind}-{n}-{seed}")
+    return "".join(rng.choices(ALPHABETS[kind], k=n))
+
+
 def patterns_for(text, m, count, seed=2026):
     # 텍스트에서 랜덤 위치로 잘라 냄 -> 무조건 한 번은 나옴
     rng = random.Random(f"pattern-{len(text)}-{m}-{seed}")

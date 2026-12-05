@@ -3,11 +3,14 @@
 #   make run     예시 실행
 #   make test    정답 테스트
 #   make baseline  기준선 실험 (영어, 시간만) -> results/baseline.csv
+#   make results   본 실험 (시간 + 비교 횟수) -> results/main.csv, count.csv
+#   make quick     본 실험을 작게 (확인용, 결과 파일을 덮어씀)
+#   make analyze   본 실험 결과 정리 -> results/summary.csv, cost_model.json
 #   make clean   캐시 정리
 
 PY ?= python3
 
-.PHONY: all run test baseline clean
+.PHONY: all run test baseline results quick analyze clean
 
 all: test
 
@@ -19,6 +22,15 @@ test:
 
 baseline:
 	$(PY) src/baseline.py
+
+results:
+	$(PY) src/bench.py all
+
+quick:
+	$(PY) src/bench.py all --quick
+
+analyze:
+	$(PY) src/analyze.py
 
 clean:
 	rm -rf src/__pycache__ tests/__pycache__
