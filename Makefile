@@ -4,7 +4,7 @@
 #   make test    정답 테스트
 #   make baseline  기준선 실험 (영어, 시간만) -> results/baseline.csv
 #   make results   본 실험 (시간 + 비교 횟수) -> results/main.csv, count.csv
-#   make quick     본 실험을 작게 (확인용, 결과 파일을 덮어씀)
+#   make quick     본 실험을 작게 (확인용) -> results/main_quick.csv, count_quick.csv
 #   make analyze   본 실험 결과 정리 -> results/summary.csv, cost_model.json
 #   make clean   캐시 정리
 
