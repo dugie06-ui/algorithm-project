@@ -3,7 +3,7 @@
   python3 src/bench.py main          # 시간
   python3 src/bench.py count         # 비교 횟수
   python3 src/bench.py all           # 둘 다
-  python3 src/bench.py all --quick   # 작게 (확인용)
+  python3 src/bench.py all --quick   # 작게 (확인용, results/*_quick.csv에 따로 저장)
 
 - 텍스트: 영어(모비 딕), 무작위 DNA, 무작위 이진 / n = 1천~100만 / m = 4, 16, 64, 256
 - 패턴: 텍스트에서 무작위로 잘라 낸 5개, 시간은 패턴마다 10회 (12/4에 흔들림을 보고 늘림)
@@ -57,6 +57,8 @@ def environment(cfg):
 
 
 def save(name, rows, cfg):
+    if cfg.get("quick"):
+        name += "_quick"  # 확인용 실행이 본 결과 파일을 덮어쓰지 않게
     RESULTS.mkdir(exist_ok=True)
     with (RESULTS / f"{name}.csv").open("w", newline="") as f:
         fields = []
