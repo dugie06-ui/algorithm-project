@@ -18,3 +18,7 @@ Thumbs.db
 .idea/
 *.swp
 *~
+
+# make quick 확인용 결과
+results/*_quick.csv
+results/*_quick.env.json
