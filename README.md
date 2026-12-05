@@ -17,7 +17,7 @@ make run    # 중간발표 예시 실행
 make baseline  # 기준선 실험 (영어, 시간만, 약 2초)
 make results   # 본 실험 (영어·DNA·이진, 시간 + 비교 횟수, 약 7분)
 make analyze   # 본 실험 결과 정리 (표 출력, summary.csv, cost_model.json)
-make quick     # 본 실험을 작게 돌려 보기 (30초 안팎, 결과 파일을 덮어씀)
+make quick     # 본 실험을 작게 돌려 보기 (몇 초, results/*_quick.csv에 따로 저장)
 ```
 
 ## 데이터
