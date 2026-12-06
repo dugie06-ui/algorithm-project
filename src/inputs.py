@@ -32,3 +32,18 @@ def patterns_for(text, m, count, seed=2026):
     # 텍스트에서 랜덤 위치로 잘라 냄 -> 무조건 한 번은 나옴
     rng = random.Random(f"pattern-{len(text)}-{m}-{seed}")
     return [text[p:p + m] for p in (rng.randrange(len(text) - m + 1) for _ in range(count))]
+
+
+# 최악 입력 (12/6). 텍스트는 a만 n개, 패턴만 다르다.
+#   w1  a…ab  중간발표의 최악 입력. 단순 비교는 위치마다 m번 비교
+#   w3  a…a   모든 위치가 답. 다 맞은 뒤 한 칸씩만 밀리는 방식은 위치마다 m번 비교
+WORST = {"w1": "a…ab (중간발표 최악 입력)", "w3": "a…a (전부 일치)"}
+
+
+def worst_case(kind, n, m):
+    text = "a" * n
+    if kind == "w1":
+        return text, "a" * (m - 1) + "b"
+    if kind == "w3":
+        return text, "a" * m
+    raise ValueError(kind)

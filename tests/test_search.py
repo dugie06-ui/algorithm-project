@@ -101,6 +101,23 @@ class TestCounts(unittest.TestCase):
         _, st = counted.brute_force("a" * n, "a" * (m - 1) + "b")
         self.assertEqual(st["cmp"], (n - m + 1) * m)
 
+    def test_worst_inputs(self):
+        # w1: 단순 비교 n·m, KMP 2n 이하, BM은 위치마다 1번
+        # w3: 모든 위치가 답. 단순 비교와 BM(Galil 규칙 없음)은 n·m, KMP는 n
+        n, m = 1000, 16
+        text, pattern = inputs.worst_case("w1", n, m)
+        self.assertEqual(counted.brute_force(text, pattern)[1]["cmp"], (n - m + 1) * m)
+        self.assertLessEqual(counted.kmp(text, pattern)[1]["cmp"], 2 * n)
+        self.assertEqual(counted.boyer_moore(text, pattern)[1]["cmp"], n - m + 1)
+        text, pattern = inputs.worst_case("w3", n, m)
+        self.assertEqual(counted.brute_force(text, pattern)[1]["cmp"], (n - m + 1) * m)
+        self.assertEqual(counted.boyer_moore(text, pattern)[1]["cmp"], (n - m + 1) * m)
+        self.assertEqual(counted.kmp(text, pattern)[1]["cmp"], n)
+        for kind, answer in (("w1", []), ("w3", list(range(n - m + 1)))):
+            text, pattern = inputs.worst_case(kind, n, m)
+            for name, f in {**search.ALGORITHMS, **search.EXTRA}.items():
+                self.assertEqual(f(text, pattern), answer, (kind, name))
+
     def test_midterm_example(self):
         text, pattern = "ABABDABACDABABCABAB", "ABABC"
         self.assertEqual(counted.brute_force(text, pattern)[1]["cmp"], 31)
