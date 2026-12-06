@@ -1,0 +1,36 @@
+{
+  "note": "b는 모든 방식 공통 (12/6 최악 입력), a는 12/5 본 실험 n = 100만으로 맞춤",
+  "b_common_ns": 42.9,
+  "model": {
+    "brute_force": {
+      "ns_per_window": 30.3,
+      "ns_per_cmp": 42.9,
+      "main_err_median": 0.026,
+      "worst_err_median": 0.045
+    },
+    "kmp": {
+      "ns_per_window": 22.3,
+      "ns_per_cmp": 42.9,
+      "main_err_median": 0.029,
+      "worst_err_median": 0.248
+    },
+    "boyer_moore": {
+      "ns_per_window": 134.7,
+      "ns_per_cmp": 42.9,
+      "main_err_median": 0.026,
+      "worst_err_median": 0.11
+    },
+    "boyer_moore_bc": {
+      "ns_per_window": 117.8,
+      "ns_per_cmp": 42.9,
+      "main_err_median": 0.041,
+      "worst_err_median": 0.103
+    },
+    "rabin_karp": {
+      "ns_per_window": 174.4,
+      "ns_per_cmp": 42.9,
+      "main_err_median": 0.033,
+      "worst_err_median": 0.033
+    }
+  }
+}

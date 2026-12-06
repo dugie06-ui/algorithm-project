@@ -3,6 +3,7 @@
   python3 src/worst.py predict   # 비교 횟수를 세고 12/5 비용 모형으로 시간 예측 -> results/worst_pred.csv
   python3 src/worst.py measure   # 실제 시간 -> results/worst.csv
   python3 src/worst.py compare   # 예측과 실제 비교
+  python3 src/worst.py refit     # 결과를 보고 고친 모형 -> results/cost_model_v2.json
 
 - 입력: w1 = a…a에서 a…ab, w3 = a…a에서 a…a (src/inputs.py)
 - n = 1만, 10만 / m = 4, 16, 64, 256 / 10회 중앙값
@@ -104,11 +105,59 @@ def compare():
         print(f"\nn = {n:,}: 10% 안쪽 {within}/{len(sel)} (라빈-카프 w3 빼고), 오차 중앙값 {st.median(sel) * 100:.0f}%")
 
 
+def refit():
+    """고친 모형 (12/6).
+
+    최악 입력에서 단순 비교, BM 두 종류, 라빈-카프 모두 비교 한 번에 42~44 ns로 같았다
+    (안쪽 반복이 같은 모양). 그래서 비교당 비용 b는 모든 방식에 공통으로 두고,
+    위치당 비용 a만 방식마다 12/5 본 실험(n = 100만)으로 다시 맞춘다.
+    b는 비교가 대부분인 조건(n = 10만, m ≥ 64, 비교 ≥ 0.9·n·m)의 시간 ÷ 비교 횟수의 중앙값.
+    b를 오늘 결과로 정했으므로 최악 입력 오차는 참고용이고, 진짜 시험은 12/7 새 실험이다.
+    """
+    pred = {}
+    with open(bench.RESULTS / "worst_pred.csv", newline="") as f:
+        for r in csv.DictReader(f):
+            pred[(r["kind"], int(r["n"]), int(r["m"]), r["algo"])] = r
+    times = {}
+    with open(bench.RESULTS / "worst.csv", newline="") as f:
+        for r in csv.DictReader(f):
+            times.setdefault((r["kind"], int(r["n"]), int(r["m"]), r["algo"]), []).append(int(r["ns"]))
+    times = {k: st.median(v) for k, v in times.items()}
+    per_cmp = [times[k] / int(r["cmp"]) for k, r in pred.items()
+               if k[1] == 100_000 and k[2] >= 64 and int(r["cmp"]) >= 0.9 * k[1] * k[2]]
+    b = st.median(per_cmp)
+
+    summary = []
+    with open(bench.RESULTS / "summary.csv", newline="") as f:
+        for r in csv.DictReader(f):
+            if int(r["n"]) == 1_000_000:
+                summary.append(r)
+    model = {}
+    print(f"공통 비교당 비용 b = {b:.1f} ns (조건 {len(per_cmp)}개, {min(per_cmp):.1f}~{max(per_cmp):.1f})")
+    print("방식별 위치당 비용 a, 12/5 본 실험 오차, 최악 입력 오차(참고)")
+    for algo in ORDER:
+        pts = [(float(r["windows"]), float(r["cmp"]), float(r["ns"])) for r in summary if r["algo"] == algo]
+        a = sum(w * (t - b * c) for w, c, t in pts) / sum(w * w for w, _, _ in pts)
+        err_main = [abs(a * w + b * c - t) / t for w, c, t in pts]
+        err_worst = [(a * int(r["windows"]) + b * int(r["cmp"]) - times[k]) / times[k]
+                     for k, r in pred.items() if k[3] == algo]
+        model[algo] = {"ns_per_window": round(a, 1), "ns_per_cmp": round(b, 1),
+                       "main_err_median": round(st.median(err_main), 3),
+                       "worst_err_median": round(st.median([abs(e) for e in err_worst]), 3)}
+        print(f"  {SHORT[algo]:12s} a = {a:6.1f} ns  본 실험 오차 중앙 {st.median(err_main) * 100:4.1f}% "
+              f"최대 {max(err_main) * 100:4.1f}%  최악 입력 오차 중앙 {st.median([abs(e) for e in err_worst]) * 100:3.0f}% "
+              f"({min(err_worst) * 100:+.0f}~{max(err_worst) * 100:+.0f}%)")
+    (bench.RESULTS / "cost_model_v2.json").write_text(json.dumps(
+        {"note": "b는 모든 방식 공통 (12/6 최악 입력), a는 12/5 본 실험 n = 100만으로 맞춤",
+         "b_common_ns": round(b, 1), "model": model}, ensure_ascii=False, indent=2))
+    print("-> results/cost_model_v2.json")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("which", choices=["predict", "measure", "compare"])
+    ap.add_argument("which", choices=["predict", "measure", "compare", "refit"])
     args = ap.parse_args()
-    {"predict": predict, "measure": measure, "compare": compare}[args.which]()
+    {"predict": predict, "measure": measure, "compare": compare, "refit": refit}[args.which]()
 
 
 if __name__ == "__main__":
