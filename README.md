@@ -17,6 +17,7 @@ make run    # 중간발표 예시 실행
 make baseline  # 기준선 실험 (영어, 시간만, 약 2초)
 make results   # 본 실험 (영어·DNA·이진, 시간 + 비교 횟수, 약 7분)
 make analyze   # 본 실험 결과 정리 (표 출력, summary.csv, cost_model.json)
+make worst     # 최악 입력: 예측 -> 측정 -> 비교 (약 1분 30초)
 make quick     # 본 실험을 작게 돌려 보기 (몇 초, results/*_quick.csv에 따로 저장)
 ```
 
@@ -24,7 +25,7 @@ make quick     # 본 실험을 작게 돌려 보기 (몇 초, results/*_quick.cs
 
 - `data/moby_dick.txt`: 『모비 딕』 영어 원문 (`scripts/get_english.py`로 받음)
 - DNA(ACGT), 이진(ab) 텍스트는 실행할 때 시드를 고정해 무작위로 만든다 (`src/inputs.py`).
-- 실험 결과는 `results/`에 있다. 작업 기록은 `docs/log.md`.
+- 실험 결과는 `results/`에 있다. 작업 기록은 `docs/log.md`, 개념 질문은 `docs/concepts.md`.
 
 ## 진행 상황
 
@@ -33,6 +34,6 @@ make quick     # 본 실험을 작게 돌려 보기 (몇 초, results/*_quick.cs
 - [x] 기준선 실험 (영어, 시간)
 - [x] 보이어-무어 좋은 접미사 규칙
 - [x] 본 실험: 텍스트 3종 × n 4종 × m 4종, 시간과 비교 횟수
-- [ ] 최악 입력, 비용 모형으로 예측해 보기
+- [x] 최악 입력, 비용 모형으로 예측해 보기 (예측은 측정 전에 커밋)
 - [ ] 짧은 텍스트, 실제 DNA
 - [ ] 그래프, 보고서
