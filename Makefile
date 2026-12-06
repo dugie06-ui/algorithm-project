@@ -6,11 +6,12 @@
 #   make results   본 실험 (시간 + 비교 횟수) -> results/main.csv, count.csv
 #   make quick     본 실험을 작게 (확인용) -> results/main_quick.csv, count_quick.csv
 #   make analyze   본 실험 결과 정리 -> results/summary.csv, cost_model.json
+#   make worst     최악 입력: 예측 -> 측정 -> 비교 (results/worst_pred.csv, worst.csv)
 #   make clean   캐시 정리
 
 PY ?= python3
 
-.PHONY: all run test baseline results quick analyze clean
+.PHONY: all run test baseline results quick analyze worst clean
 
 all: test
 
@@ -31,6 +32,11 @@ quick:
 
 analyze:
 	$(PY) src/analyze.py
+
+worst:
+	$(PY) src/worst.py predict
+	$(PY) src/worst.py measure
+	$(PY) src/worst.py compare
 
 clean:
 	rm -rf src/__pycache__ tests/__pycache__
