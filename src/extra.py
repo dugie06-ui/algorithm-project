@@ -6,7 +6,8 @@
   python3 src/extra.py short compare      #   예측과 비교, 순위가 뒤집히는 n
   python3 src/extra.py real predict       # 실제 DNA: -> results/real_pred.csv, real_count.csv
   python3 src/extra.py real measure       #   -> results/real.csv
-  python3 src/extra.py real compare       #   예측, 무작위 DNA(12/5)와 비교
+  python3 src/extra.py real control       #   대조군: 같은 때에 무작위 DNA n = 100만도 다시 잰다 -> results/real_control.csv
+  python3 src/extra.py real compare       #   예측, 무작위 DNA(12/5, 대조군)와 비교
 
 짧은 텍스트
 - 영어·무작위 DNA·이진, n = 100, 300, 1천, 3천, 1만, 3만, m = 4, 16, 64, 256 (m ≤ n), 패턴 5개 × 20회
@@ -38,6 +39,9 @@ SHORT_CFG = {"kinds": ["english", "dna", "binary"], "ns": [100, 300, 1_000, 3_00
              "ms": [4, 16, 64, 256], "patterns": 5, "reps": 20}
 REAL_CFG = {"kinds": ["bacteria", "human"], "ns": [1_000, 10_000, 100_000, 1_000_000],
             "ms": [4, 16, 64, 256], "patterns": 5, "reps": 10}
+# 대조군: 12/5 무작위 DNA는 다른 날 잰 것이라, 같은 때에 무작위 DNA를 다시 잰다 (실제 DNA를 잰 직후)
+CONTROL_CFG = {"kinds": ["dna", "bacteria", "human"], "ns": [1_000_000], "ms": [4, 16, 64, 256],
+               "patterns": 5, "reps": 5}
 PREP_CFG = {"kinds": ["english", "dna", "binary"], "n": 30_000, "ms": [4, 16, 64, 256],
             "patterns": 5, "reps": 50}
 
@@ -158,7 +162,7 @@ def predict(which):
 # ---------- 측정 ----------
 
 def measure(which):
-    cfg = SHORT_CFG if which == "short" else REAL_CFG
+    cfg = {"short": SHORT_CFG, "real": REAL_CFG, "control": CONTROL_CFG}[which]
     modes = MODES if which == "short" else {"cold": True}  # 실제 DNA는 12/5와 같은 방법(cold)만
     for mode, collect in modes.items():
         rng = random.Random(77)
@@ -175,7 +179,8 @@ def measure(which):
                             raise SystemExit(f"WRONG: {algo} {kind} n={n} m={m}")
                         rows.append({"kind": kind, "n": n, "m": m, "algo": algo, "pattern": pi, "rep": rep, "ns": ns})
             print(f"{which} [{mode}] {kind} n={n:>9,} m={m:<3d} done", flush=True)
-        bench.save(f"{which}_{mode}" if which == "short" else which, rows, {**cfg, "mode": mode})
+        name = {"short": f"short_{mode}", "real": "real", "control": "real_control"}[which]
+        bench.save(name, rows, {**cfg, "mode": mode})
 
 
 # ---------- 비교 ----------
@@ -254,18 +259,34 @@ def compare_real(cfg, real):
     for kind in cfg["kinds"]:
         same = sum(sorted(ORDER, key=lambda a: real[(kind, nn, m, a)]) == sorted(ORDER, key=lambda a: rnd[("dna", nn, m, a)])
                    for nn in cfg["ns"] for m in cfg["ms"])
-        print(f"  {kind}: 무작위 DNA와 순위가 완전히 같은 조건 {same}/16")
+        print(f"  {kind}: 무작위 DNA(12/5)와 순위가 완전히 같은 조건 {same}/16")
+    try:
+        ctl = {(k, int(nn), int(m), a): v for (k, nn, m, a), v in
+               medians(read_csv("real_control.csv"), ["kind", "n", "m", "algo"]).items()}
+    except FileNotFoundError:
+        return
+    print(f"\n== 대조군 (같은 때에 잼), n = {n:,}: 실제 ÷ 무작위 시간 ==")
+    for kind in cfg["kinds"]:
+        print(f"  {kind}")
+        for m in cfg["ms"]:
+            print(f"    m={m:<4d}" + "  ".join(f"{SHORT[a]} {ctl[(kind, n, m, a)] / ctl[('dna', n, m, a)]:.2f}" for a in ORDER))
+        same = sum(sorted(ORDER, key=lambda a: ctl[(kind, n, m, a)]) == sorted(ORDER, key=lambda a: ctl[("dna", n, m, a)])
+                   for m in cfg["ms"])
+        print(f"    순위가 같은 m: {same}/4")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("which", choices=["prep", "short", "real"])
-    ap.add_argument("step", nargs="?", choices=["predict", "measure", "compare"])
+    ap.add_argument("step", nargs="?", choices=["predict", "measure", "compare", "control"])
     args = ap.parse_args()
     if args.which == "prep":
         prep()
     else:
-        {"predict": predict, "measure": measure, "compare": compare}[args.step](args.which)
+        if args.step == "control":
+            measure("control")
+        else:
+            {"predict": predict, "measure": measure, "compare": compare}[args.step](args.which)
 
 
 if __name__ == "__main__":
