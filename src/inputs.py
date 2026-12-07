@@ -19,11 +19,22 @@ def english_text(n=None):
 
 ALPHABETS = {"dna": "ACGT", "binary": "ab"}
 
+# 실제 DNA (12/7). scripts/get_dna.py로 받은 100만 글자씩. 앞 n글자를 쓴다
+REAL_DNA = {"bacteria": ROOT / "data" / "dna_bacteria.txt", "human": ROOT / "data" / "dna_human.txt"}
+_real = {}
+
 
 def text_for(kind, n, seed=2026):
     # english: 모비 딕 앞 n글자 / dna, binary: 글자를 같은 확률로 뽑은 무작위 문자열
+    # bacteria, human: 실제 DNA 앞 n글자
     if kind == "english":
         return english_text(n)
+    if kind in REAL_DNA:
+        if kind not in _real:
+            _real[kind] = REAL_DNA[kind].read_text(encoding="ascii")
+        if n > len(_real[kind]):
+            raise ValueError(f"{kind}: n = {n:,} is longer than the data")
+        return _real[kind][:n]
     rng = random.Random(f"{kind}-{n}-{seed}")
     return "".join(rng.choices(ALPHABETS[kind], k=n))
 

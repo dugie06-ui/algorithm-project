@@ -101,6 +101,14 @@ class TestCounts(unittest.TestCase):
         _, st = counted.brute_force("a" * n, "a" * (m - 1) + "b")
         self.assertEqual(st["cmp"], (n - m + 1) * m)
 
+    def test_real_dna(self):
+        # 실제 DNA: 100만 글자, ACGT만, 앞 n글자
+        for kind in inputs.REAL_DNA:
+            text = inputs.text_for(kind, 1_000_000)
+            self.assertEqual(len(text), 1_000_000)
+            self.assertLessEqual(set(text), set("ACGT"))
+            self.assertEqual(inputs.text_for(kind, 1000), text[:1000])
+
     def test_worst_inputs(self):
         # w1: 단순 비교 n·m, KMP 2n 이하, BM은 위치마다 1번
         # w3: 모든 위치가 답. 단순 비교와 BM(Galil 규칙 없음)은 n·m, KMP는 n
