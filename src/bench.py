@@ -77,8 +77,11 @@ def reference(text, pattern):
     return [i for i in range(len(text) - len(pattern) + 1) if text.startswith(pattern, i)]
 
 
-def time_once(fn, text, pattern):
-    gc.collect()
+def time_once(fn, text, pattern, collect=True):
+    # collect=True: 재기 직전에 쓰레기 정리 (12/5~). 12/7에 보니 작은 함수는 이것만으로 몇 배 느려진다.
+    # collect=False: 정리 없이 잰다 (짧은 텍스트 실험에서 비교용)
+    if collect:
+        gc.collect()
     gc.disable()
     t0 = time.perf_counter_ns()
     out = fn(text, pattern)

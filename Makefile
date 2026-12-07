@@ -7,11 +7,13 @@
 #   make quick     본 실험을 작게 (확인용) -> results/main_quick.csv, count_quick.csv
 #   make analyze   본 실험 결과 정리 -> results/summary.csv, cost_model.json
 #   make worst     최악 입력: 예측 -> 측정 -> 비교 -> 모형 고치기 (results/worst*.csv, cost_model_v2.json)
+#   make short     짧은 텍스트: 전처리 재기 -> 예측 -> 측정(정리함/안 함) -> 비교
+#   make real      실제 DNA: 예측 -> 측정 -> 대조군 -> 비교
 #   make clean   캐시 정리
 
 PY ?= python3
 
-.PHONY: all run test baseline results quick analyze worst clean
+.PHONY: all run test baseline results quick analyze worst short real clean
 
 all: test
 
@@ -38,6 +40,18 @@ worst:
 	$(PY) src/worst.py measure
 	$(PY) src/worst.py compare
 	$(PY) src/worst.py refit
+
+short:
+	$(PY) src/extra.py prep
+	$(PY) src/extra.py short predict
+	$(PY) src/extra.py short measure
+	$(PY) src/extra.py short compare
+
+real:
+	$(PY) src/extra.py real predict
+	$(PY) src/extra.py real measure
+	$(PY) src/extra.py real control
+	$(PY) src/extra.py real compare
 
 clean:
 	rm -rf src/__pycache__ tests/__pycache__
