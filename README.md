@@ -20,6 +20,7 @@ make analyze   # 본 실험 결과 정리 (표 출력, summary.csv, cost_model.j
 make worst     # 최악 입력: 예측 -> 측정 -> 비교 (약 1분 30초)
 make short     # 짧은 텍스트 (약 2분 30초)
 make real      # 실제 DNA (약 7분)
+make figures   # 보고서 그림 다섯 개 -> figures/ (몇 초)
 make quick     # 본 실험을 작게 돌려 보기 (몇 초, results/*_quick.csv에 따로 저장)
 ```
 
@@ -39,4 +40,5 @@ make quick     # 본 실험을 작게 돌려 보기 (몇 초, results/*_quick.cs
 - [x] 본 실험: 텍스트 3종 × n 4종 × m 4종, 시간과 비교 횟수
 - [x] 최악 입력, 비용 모형으로 예측해 보기 (예측은 측정 전에 커밋)
 - [x] 짧은 텍스트, 실제 DNA (예측은 측정 전에 커밋)
-- [ ] 그래프, 보고서
+- [x] 그래프 (`figures/`)
+- [ ] 보고서

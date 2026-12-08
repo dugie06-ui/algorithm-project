@@ -9,11 +9,12 @@
 #   make worst     최악 입력: 예측 -> 측정 -> 비교 -> 모형 고치기 (results/worst*.csv, cost_model_v2.json)
 #   make short     짧은 텍스트: 전처리 재기 -> 예측 -> 측정(정리함/안 함) -> 비교
 #   make real      실제 DNA: 예측 -> 측정 -> 대조군 -> 비교
+#   make figures   보고서 그림 다섯 개 -> figures/
 #   make clean   캐시 정리
 
 PY ?= python3
 
-.PHONY: all run test baseline results quick analyze worst short real clean
+.PHONY: all run test baseline results quick analyze worst short real figures clean
 
 all: test
 
@@ -52,6 +53,9 @@ real:
 	$(PY) src/extra.py real measure
 	$(PY) src/extra.py real control
 	$(PY) src/extra.py real compare
+
+figures:
+	$(PY) src/plots.py
 
 clean:
 	rm -rf src/__pycache__ tests/__pycache__
