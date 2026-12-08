@@ -5,8 +5,9 @@
 그림 1  비교한 텍스트 위치 (『모비 딕』 첫 문단 일부에서 "money in" 찾기)
 그림 2  텍스트 종류별 시간 (n = 100만, 패턴 길이에 따라)
 그림 3  비교 횟수와 시간 (n = 100만, 점 하나 = 조건 하나)
-그림 4  재기 전에 낸 예측과 실제 시간 (12/6 최악 입력, 12/7 짧은 텍스트·실제 DNA)
-그림 5  짧은 텍스트에서 BM ÷ 단순 비교 (재기 직전 쓰레기 정리 함/안 함)
+그림 4  짧은 텍스트에서 BM ÷ 단순 비교 (재기 직전 쓰레기 정리 함/안 함)
+그림 5  재기 전에 낸 예측과 실제 시간 (12/6 최악 입력, 12/7 짧은 텍스트·실제 DNA)
+(번호는 보고서에 나오는 순서)
 """
 
 import csv
@@ -145,9 +146,9 @@ def fig3():
     plt.close(fig)
 
 
-# ---------- 그림 4 ----------
+# ---------- 그림 5 ----------
 
-def fig4():
+def fig5():
     groups = []
     # 12/6 최악 입력: 12/5 모형으로 낸 예측 (라빈-카프는 단순 비교의 비교당 비용을 빌린 값)
     wt = {}
@@ -188,13 +189,13 @@ def fig4():
     ax.set_ylabel("재기 전에 낸 예측")
     ax.text(1.5e8, 4.2e7, "±20%", fontsize=7, color=INK2)
     ax.legend(loc="upper left", fontsize=7, markerscale=1.3, handletextpad=0.2)
-    fig.savefig(FIG / "fig4_pred_vs_real.png")
+    fig.savefig(FIG / "fig5_pred_vs_real.png")
     plt.close(fig)
 
 
-# ---------- 그림 5 ----------
+# ---------- 그림 4 ----------
 
-def fig5():
+def fig4():
     cfg = extra.SHORT_CFG
     data = {mode: extra.medians(read(f"short_{mode}.csv"), ["kind", "n", "m", "algo"]) for mode in ("cold", "warm")}
     style = {"cold": ("-", "정리함"), "warm": ((0, (3, 2)), "안 함")}
@@ -221,7 +222,7 @@ def fig5():
                Line2D([], [], color=INK2, linestyle=(0, (3, 2)), label="안 함")]
     fig.legend(handles=handles, ncol=4, loc="upper center", bbox_to_anchor=(0.5, 1.08), fontsize=7.5)
     fig.tight_layout()
-    fig.savefig(FIG / "fig5_short_texts.png")
+    fig.savefig(FIG / "fig4_short_texts.png")
     plt.close(fig)
 
 
