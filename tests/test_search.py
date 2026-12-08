@@ -101,6 +101,19 @@ class TestCounts(unittest.TestCase):
         _, st = counted.brute_force("a" * n, "a" * (m - 1) + "b")
         self.assertEqual(st["cmp"], (n - m + 1) * m)
 
+    def test_trace(self):
+        # 그림 1용 trace: 비교할 때마다 위치 하나 -> 길이 = 비교 횟수, 위치는 텍스트 안
+        rng = random.Random(1208)
+        for _ in range(300):
+            t = "".join(rng.choice("ab") for _ in range(rng.randint(0, 40)))
+            p = "".join(rng.choice("ab") for _ in range(rng.randint(1, 6)))
+            for name, f in {**counted.ALGORITHMS, **counted.EXTRA}.items():
+                tr = []
+                out, c = f(t, p, trace=tr)
+                self.assertEqual(len(tr), c["cmp"], name)
+                self.assertTrue(all(0 <= x < len(t) for x in tr), name)
+                self.assertEqual(out, f(t, p)[0], name)
+
     def test_real_dna(self):
         # 실제 DNA: 100만 글자, ACGT만, 앞 n글자
         for kind in inputs.REAL_DNA:
