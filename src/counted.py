@@ -5,6 +5,7 @@
   pre      전처리 중 패턴 글자끼리 비교한 횟수 (KMP 실패 함수, BM 좋은 접미사 표)
   windows  패턴을 맞대 본 위치 수 (KMP는 읽은 텍스트 글자 수)
   라빈-카프는 hash_hits(해시가 같아 비교를 시작한 횟수), spurious(해시만 같고 틀린 횟수)도 센다
+trace에 리스트를 넘기면 비교한 텍스트 위치를 비교할 때마다 넣는다 (12/8, 그림 1용)
 """
 
 from search import RK_BASE, RK_MOD, bm_bad_char
@@ -15,7 +16,7 @@ def _check(pattern):
         raise ValueError("pattern must not be empty")
 
 
-def brute_force(text, pattern):
+def brute_force(text, pattern, trace=None):
     _check(pattern)
     n, m = len(text), len(pattern)
     out = []
@@ -24,6 +25,8 @@ def brute_force(text, pattern):
         j = 0
         while j < m:
             cmp += 1
+            if trace is not None:
+                trace.append(i + j)
             if text[i + j] != pattern[j]:
                 break
             j += 1
@@ -51,7 +54,7 @@ def kmp_failure(pattern):
     return fail, pre
 
 
-def kmp(text, pattern):
+def kmp(text, pattern, trace=None):
     _check(pattern)
     n, m = len(text), len(pattern)
     fail, pre = kmp_failure(pattern)
@@ -62,6 +65,8 @@ def kmp(text, pattern):
         c = text[i]
         while True:
             cmp += 1
+            if trace is not None:
+                trace.append(i)
             if pattern[j] == c:
                 j += 1
                 break
@@ -101,7 +106,7 @@ def bm_good_suffix(pattern):
     return shift, pre
 
 
-def boyer_moore(text, pattern):
+def boyer_moore(text, pattern, trace=None):
     _check(pattern)
     n, m = len(text), len(pattern)
     last = bm_bad_char(pattern)
@@ -114,6 +119,8 @@ def boyer_moore(text, pattern):
         j = m - 1
         while j >= 0:
             cmp += 1
+            if trace is not None:
+                trace.append(s + j)
             if pattern[j] != text[s + j]:
                 break
             j -= 1
@@ -127,7 +134,7 @@ def boyer_moore(text, pattern):
     return out, {"cmp": cmp, "pre": pre, "windows": windows}
 
 
-def boyer_moore_bc(text, pattern):
+def boyer_moore_bc(text, pattern, trace=None):
     _check(pattern)
     n, m = len(text), len(pattern)
     last = bm_bad_char(pattern)
@@ -139,6 +146,8 @@ def boyer_moore_bc(text, pattern):
         j = m - 1
         while j >= 0:
             cmp += 1
+            if trace is not None:
+                trace.append(s + j)
             if pattern[j] != text[s + j]:
                 break
             j -= 1
@@ -151,7 +160,7 @@ def boyer_moore_bc(text, pattern):
     return out, {"cmp": cmp, "pre": 0, "windows": windows}
 
 
-def rabin_karp(text, pattern, base=RK_BASE, mod=RK_MOD):
+def rabin_karp(text, pattern, base=RK_BASE, mod=RK_MOD, trace=None):
     _check(pattern)
     n, m = len(text), len(pattern)
     if m > n:
@@ -170,6 +179,8 @@ def rabin_karp(text, pattern, base=RK_BASE, mod=RK_MOD):
             j = 0
             while j < m:
                 cmp += 1
+                if trace is not None:
+                    trace.append(i + j)
                 if text[i + j] != pattern[j]:
                     break
                 j += 1
