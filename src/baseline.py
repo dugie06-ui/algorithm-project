@@ -10,6 +10,7 @@ make baseline  ->  results/baseline.csv + 화면에 표
 
 import csv
 import gc
+import os
 import random
 import statistics
 import time
@@ -55,8 +56,8 @@ def main():
                         if out != want:
                             raise SystemExit(f"WRONG: {algo} n={n} m={m} {pattern!r}")
                         rows.append({"n": n, "m": m, "pattern": pid, "algo": algo, "rep": rep, "ns": ns})
-    out_dir = ROOT / "results"
-    out_dir.mkdir(exist_ok=True)
+    out_dir = ROOT / os.environ.get("RESULTS_DIR", "results")
+    out_dir.mkdir(parents=True, exist_ok=True)
     with (out_dir / "baseline.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()

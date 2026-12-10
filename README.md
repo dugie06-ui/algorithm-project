@@ -24,6 +24,15 @@ make figures   # 보고서 그림 다섯 개 -> figures/ (몇 초)
 make quick     # 본 실험을 작게 돌려 보기 (몇 초, results/*_quick.csv에 따로 저장)
 ```
 
+## 다른 컴퓨터에서 다시 돌려 보기
+
+```sh
+make reproduce   # 약 20분
+```
+
+모든 실험을 `results/codespaces/`, 그림을 `figures/codespaces/`에 다시 만들고, 원래 결과(`results/`)와 비교해서 출력한다.
+비교 횟수가 똑같은지, 순위와 주요 결론이 같은지, 시간이 몇 배인지 본다. 요약은 `results/codespaces/reproduce_summary.json`에 남는다.
+
 ## 데이터
 
 - `data/moby_dick.txt`: 『모비 딕』 영어 원문 (`scripts/get_english.py`로 받음)

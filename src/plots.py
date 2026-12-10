@@ -12,6 +12,7 @@
 
 import csv
 import json
+import os
 import statistics as st
 from pathlib import Path
 
@@ -25,8 +26,9 @@ import counted  # noqa: E402
 import extra  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "results"
-FIG = ROOT / "figures"
+# 결과 폴더. 보통은 results/, 재현 실행(make reproduce)은 RESULTS_DIR=results/codespaces
+RESULTS = ROOT / os.environ.get("RESULTS_DIR", "results")
+FIG = ROOT / os.environ.get("FIG_DIR", "figures")
 
 ORDER = ["brute_force", "kmp", "boyer_moore", "boyer_moore_bc", "rabin_karp"]
 NAME = {"brute_force": "단순 비교", "kmp": "KMP", "boyer_moore": "보이어-무어",
@@ -227,7 +229,7 @@ def fig4():
 
 
 def main():
-    FIG.mkdir(exist_ok=True)
+    FIG.mkdir(parents=True, exist_ok=True)
     for f in (fig1, fig2, fig3, fig4, fig5):
         f()
         print(f"{f.__name__} done")
