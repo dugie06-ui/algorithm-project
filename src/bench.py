@@ -14,6 +14,7 @@ import argparse
 import csv
 import gc
 import json
+import os
 import platform
 import random
 import subprocess
@@ -27,7 +28,8 @@ import inputs
 import search
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "results"
+# 결과 폴더. 보통은 results/, 재현 실행(make reproduce)은 RESULTS_DIR=results/codespaces
+RESULTS = ROOT / os.environ.get("RESULTS_DIR", "results")
 
 FULL = {"kinds": ["english", "dna", "binary"], "ns": [1_000, 10_000, 100_000, 1_000_000],
         "ms": [4, 16, 64, 256], "patterns": 5, "reps": 10}
@@ -59,7 +61,7 @@ def environment(cfg):
 def save(name, rows, cfg):
     if cfg.get("quick"):
         name += "_quick"  # 확인용 실행이 본 결과 파일을 덮어쓰지 않게
-    RESULTS.mkdir(exist_ok=True)
+    RESULTS.mkdir(parents=True, exist_ok=True)
     with (RESULTS / f"{name}.csv").open("w", newline="") as f:
         fields = []
         for r in rows:

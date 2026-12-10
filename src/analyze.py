@@ -15,12 +15,14 @@
 
 import csv
 import json
+import os
 import statistics as st
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "results"
+# 결과 폴더. 보통은 results/, 재현 실행(make reproduce)은 RESULTS_DIR=results/codespaces
+RESULTS = ROOT / os.environ.get("RESULTS_DIR", "results")
 
 ORDER = ["brute_force", "kmp", "boyer_moore", "boyer_moore_bc", "rabin_karp"]
 SHORT = {"brute_force": "단순", "kmp": "KMP", "boyer_moore": "BM",
