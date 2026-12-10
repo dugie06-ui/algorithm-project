@@ -33,6 +33,8 @@ make reproduce   # 약 20분
 모든 실험을 `results/codespaces/`, 그림을 `figures/codespaces/`에 다시 만들고, 원래 결과(`results/`)와 비교해서 출력한다.
 비교 횟수가 똑같은지, 순위와 주요 결론이 같은지, 시간이 몇 배인지 본다. 요약은 `results/codespaces/reproduce_summary.json`에 남는다.
 
+12/10에 GitHub Codespaces(AMD EPYC 7763, Python 3.13.5)에서 돌린 결과가 지금 `results/codespaces/`에 있다. 비교 횟수는 원래와 똑같았고 주요 결론도 같았다(보고서 4.8절).
+
 ## 데이터
 
 - `data/moby_dick.txt`: 『모비 딕』 영어 원문 (`scripts/get_english.py`로 받음)
@@ -50,4 +52,5 @@ make reproduce   # 약 20분
 - [x] 최악 입력, 비용 모형으로 예측해 보기 (예측은 측정 전에 커밋)
 - [x] 짧은 텍스트, 실제 DNA (예측은 측정 전에 커밋)
 - [x] 그래프 (`figures/`)
+- [x] 다른 컴퓨터(Codespaces)에서 전체 다시 돌리기 (`make reproduce`)
 - [ ] 보고서
