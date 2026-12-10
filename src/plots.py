@@ -20,6 +20,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib import font_manager  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 
 import counted  # noqa: E402
@@ -40,8 +41,20 @@ MARK = {"brute_force": "o", "kmp": "s", "boyer_moore": "^", "boyer_moore_bc": "v
 KIND = {"english": "영어", "dna": "DNA (무작위)", "binary": "이진 (a, b)"}
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 
+
+def korean_font():
+    """한글이 나오는 글꼴 이름. 같은 Noto CJK 파일이라도 matplotlib 3.10 이하는
+    .ttc 안의 첫 글꼴(JP)만 읽어서 KR 이름을 못 찾는다 (12/10 Codespaces에서 그림 글자가
+    네모로 나옴). JP도 한글 글자 모양은 같으므로 있는 것 중 앞에서부터 고른다."""
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    for name in ("Noto Sans CJK KR", "Noto Sans CJK JP", "Noto Sans CJK SC", "Noto Sans KR"):
+        if name in have:
+            return name
+    return "DejaVu Sans"
+
+
 plt.rcParams.update({
-    "font.family": "Noto Sans CJK KR", "font.size": 8.5, "axes.titlesize": 9, "axes.labelsize": 8.5,
+    "font.family": korean_font(), "font.size": 8.5, "axes.titlesize": 9, "axes.labelsize": 8.5,
     "axes.edgecolor": "#bbbbbb", "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,
     "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "axes.axisbelow": True,
     "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False,
