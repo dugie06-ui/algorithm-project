@@ -1,0 +1,161 @@
+{
+  "old_env": {
+    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "python": "3.13.18",
+    "started": null
+  },
+  "new_env": {
+    "platform": "Linux-6.8.0-1070-azure-x86_64-with-glibc2.41",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "python": "3.13.5",
+    "started": null
+  },
+  "counts_same": {
+    "count.csv": true,
+    "real_count.csv": true,
+    "worst_pred.csv": true
+  },
+  "main_same_rank": 9,
+  "time_ratio_new_over_old": {
+    "brute_force": [
+      1.06,
+      1.12,
+      1.27
+    ],
+    "kmp": [
+      0.93,
+      1.05,
+      1.14
+    ],
+    "boyer_moore": [
+      1.02,
+      1.11,
+      1.2
+    ],
+    "boyer_moore_bc": [
+      0.94,
+      1.08,
+      1.22
+    ],
+    "rabin_karp": [
+      1.11,
+      1.19,
+      1.27
+    ]
+  },
+  "conclusions": {
+    "영어 KMP ÷ 단순": [
+      [
+        0.95,
+        0.97
+      ],
+      [
+        0.82,
+        0.84
+      ]
+    ],
+    "DNA KMP ÷ 단순": [
+      [
+        0.86,
+        0.88
+      ],
+      [
+        0.81,
+        0.83
+      ]
+    ],
+    "이진 KMP ÷ 단순": [
+      [
+        0.66,
+        0.76
+      ],
+      [
+        0.6,
+        0.67
+      ]
+    ],
+    "이진 BM(나쁜문자) ÷ 단순": [
+      [
+        1.15,
+        1.75
+      ],
+      [
+        1.17,
+        1.6
+      ]
+    ],
+    "이진 BM ÷ BM(나쁜문자), m=256": [
+      [
+        0.09,
+        0.09
+      ],
+      [
+        0.09,
+        0.09
+      ]
+    ],
+    "영어 RK ÷ 단순": [
+      [
+        2.34,
+        2.62
+      ],
+      [
+        2.5,
+        2.69
+      ]
+    ],
+    "상관계수(비교 횟수, 시간)": [
+      0.086,
+      0.074
+    ],
+    "공통 비교당 비용 b (ns)": [
+      42.9,
+      52.5
+    ],
+    "위치당 비용 a, 단순 (ns)": [
+      30.3,
+      31.0
+    ],
+    "위치당 비용 a, KMP (ns)": [
+      22.3,
+      13.7
+    ],
+    "위치당 비용 a, BM (ns)": [
+      134.7,
+      142.1
+    ],
+    "위치당 비용 a, BM(나쁜문자) (ns)": [
+      117.8,
+      130.2
+    ],
+    "위치당 비용 a, RK (ns)": [
+      174.4,
+      206.1
+    ]
+  },
+  "worst": {
+    "old": {
+      "kmp_first": 8,
+      "w3_m256_four_max_over_min": 1.05
+    },
+    "new": {
+      "kmp_first": 8,
+      "w3_m256_four_max_over_min": 1.17
+    }
+  },
+  "short_same_crossover": {
+    "cold": 9,
+    "warm": 8
+  },
+  "prediction_error": {
+    "old": {
+      "real_dna_median_err": 0.059,
+      "short_cold_prep_median_err": 0.095
+    },
+    "new": {
+      "real_dna_median_err": 0.021,
+      "short_cold_prep_median_err": 0.03
+    }
+  }
+}
