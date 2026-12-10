@@ -10,11 +10,12 @@
 #   make short     짧은 텍스트: 전처리 재기 -> 예측 -> 측정(정리함/안 함) -> 비교
 #   make real      실제 DNA: 예측 -> 측정 -> 대조군 -> 비교
 #   make figures   보고서 그림 다섯 개 -> figures/
+#   make reproduce 다른 컴퓨터에서 전체를 다시 돌려 results/codespaces/에 저장하고 원래 결과와 비교 (약 20분)
 #   make clean   캐시 정리
 
 PY ?= python3
 
-.PHONY: all run test baseline results quick analyze worst short real figures clean
+.PHONY: all run test baseline results quick analyze worst short real figures reproduce clean
 
 all: test
 
@@ -56,6 +57,10 @@ real:
 
 figures:
 	$(PY) src/plots.py
+
+reproduce:
+	RESULTS_DIR=results/codespaces FIG_DIR=figures/codespaces $(MAKE) --no-print-directory baseline results analyze worst short real figures
+	$(PY) src/reproduce.py
 
 clean:
 	rm -rf src/__pycache__ tests/__pycache__
