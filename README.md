@@ -53,4 +53,4 @@ make reproduce   # 약 20분
 - [x] 짧은 텍스트, 실제 DNA (예측은 측정 전에 커밋)
 - [x] 그래프 (`figures/`)
 - [x] 다른 컴퓨터(Codespaces)에서 전체 다시 돌리기 (`make reproduce`)
-- [ ] 보고서
+- [x] 보고서 (PDF로 제출)
