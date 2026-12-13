@@ -33,7 +33,7 @@ make reproduce   # 약 20분
 모든 실험을 `results/codespaces/`, 그림을 `figures/codespaces/`에 다시 만들고, 원래 결과(`results/`)와 비교해서 출력한다.
 비교 횟수가 똑같은지, 순위와 주요 결론이 같은지, 시간이 몇 배인지 본다. 요약은 `results/codespaces/reproduce_summary.json`에 남는다.
 
-12/10에 GitHub Codespaces(AMD EPYC 7763, Python 3.13.5)에서 돌린 결과가 지금 `results/codespaces/`에 있다. 비교 횟수는 원래와 똑같았고 주요 결론도 같았다(보고서 4.8절).
+12/10에 GitHub Codespaces(AMD EPYC 7763, Python 3.13.5)에서 돌린 결과가 지금 `results/codespaces/`에 있다. 비교 횟수는 원래와 똑같았고 주요 결론도 같았다.(보고서 4.8절)
 
 ## 데이터
 
